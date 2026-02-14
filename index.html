@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Te Amo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!--<button id="test-btn" onclick="showLetter()">⚡ Probar Carta</button>-->
+
+    <div id="bg-effects"></div>
+
+    <div class="game-wrapper">
+        <header>
+            <h1>Felíz San Valentín</h1>
+            <p>Elige un recuerdo y ármalo</p>
+        </header>
+
+        <div class="gallery">
+            <div class="thumb active" onclick="selectImage(0)">
+                <img src="1.jpg" alt="Foto 1">
+            </div>
+            <div class="thumb" onclick="selectImage(1)">
+                <img src="2.jpg" alt="Foto 2">
+            </div>
+            <div class="thumb" onclick="selectImage(2)">
+                <img src="3.jpg" alt="Foto 3">
+            </div>
+            <div class="thumb" onclick="selectImage(3)">
+                <img src="4.jpg" alt="Foto 4">
+            </div>
+        </div>
+
+        <div id="puzzle-container">
+        </div>
+
+        <div id="win-screen" class="hidden">
+            <div class="win-content">
+                <h2>¡Te Amo! ❤️</h2>
+                <p>Juntos todo encaja perfecto.</p>
+                <button onclick="restartGame()">Jugar otra vez</button>
+                <button onclick="nextPhoto()" class="secondary-btn">Siguiente foto</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="letter-scene" class="hidden">
+        <div class="envelope-container">
+
+            <div class="envelope-base"></div>
+
+            <div class="letter-card" id="final-letter">
+                <div class="letter-content">
+                    <h3>Para ti ❤️</h3>
+                    <p>Eres mi Player 1 en este juego llamado vida.</p>
+
+                    <div id="letter-actions" class="hidden">
+                        <button onclick="closeLetterAndRestart()">Armar de nuevo</button>
+                        <button onclick="closeLetterAndNext()" class="secondary-btn">Siguiente imagen</button>
+                    </div>
+                </div>
+            </div>
+
+            <svg class="envelope-body" viewBox="0 0 320 220" preserveAspectRatio="none">
+                <path d="M0,0 L160,115 L320,0 L320,220 L0,220 Z" />
+            </svg>
+
+            <div class="envelope-flap-container" onclick="openEnvelope()">
+                <svg class="envelope-flap" viewBox="0 0 320 115" preserveAspectRatio="none">
+                    <path d="M0,0 L320,0 L160,115 Z" />
+                </svg>
+
+                <div class="sticker" onclick="removeSticker(event)"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

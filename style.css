@@ -1,0 +1,403 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Lato:wght@300&display=swap');
+
+:root {
+    --bg-color: #2b1d1d;
+    --accent: #d1495b;
+    --text: #eddcd2;
+    --tile-gap: 2px;
+    --bg-image: url('1.jpg'); /* Imagen por defecto */
+}
+
+body {
+    margin: 0;
+    background-color: var(--bg-color);
+    color: var(--text);
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* CAMBIO 1: Usar dvh (Dynamic Viewport Height) evita problemas con la barra del navegador */
+    height: 100dvh; 
+    overflow: hidden;
+    touch-action: none;
+}
+
+.game-wrapper {
+    text-align: center;
+    width: 100%;
+    max-width: 500px;
+    padding: 20px;
+    
+    /* CAMBIO 2: Este padding extra abajo "empuja" todo el contenido hacia arriba */
+    padding-bottom: 80px; 
+    
+    user-select: none; 
+    -webkit-user-select: none;
+    box-sizing: border-box; /* Asegura que el padding no rompa el ancho */
+}
+
+/* CAMBIO 3: Compactar título y subtítulo */
+h1 { 
+    font-family: 'Playfair Display', serif; /* Fuente clásica elegante */
+    font-style: italic; /* Cursiva elegante */
+    color: var(--accent); 
+    margin-bottom: 5px; 
+    font-size: 2.2rem; 
+    letter-spacing: 1px; /* Aire entre letras */
+    text-shadow: 0 0 15px rgba(209, 73, 91, 0.4); /* Un resplandor romántico sutil */
+}
+
+p { 
+    font-family: 'Lato', sans-serif;
+    margin-top: 0; 
+    margin-bottom: 20px; 
+    font-size: 0.85rem;
+    text-transform: uppercase; /* Todo mayúsculas (muy moderno y limpio) */
+    letter-spacing: 3px; /* Mucho espacio entre letras */
+    opacity: 0.6; 
+}
+
+/* NUEVO: Estilos de la galería */
+.gallery {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.thumb {
+    width: 50px;
+    height: 60px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 3px solid transparent;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: all 0.3s ease;
+}
+
+.thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thumb.active {
+    border-color: var(--accent);
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 10px rgba(209, 73, 91, 0.5);
+}
+
+#puzzle-container {
+    /* ... propiedades anteriores ... */
+    position: relative;
+    width: 90vw;
+    max-width: 350px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    background: #3e2c2c;
+    border: 8px solid #4a3b3b;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    overflow: hidden; 
+}
+
+/* ACTUALIZADO: Las piezas */
+.tile {
+    /* ... propiedades anteriores de posición ... */
+    position: absolute;
+    width: calc(33.33% - var(--tile-gap));
+    height: calc(33.33% - var(--tile-gap));
+    
+    /* CAMBIO CLAVE: Usamos la variable en lugar de la URL directa */
+    background-image: var(--bg-image); 
+    
+    background-size: 300% 300%;
+    border-radius: 4px;
+    cursor: grab;
+    top: 0; left: 0;
+    transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    will-change: transform;
+}
+
+.tile.dragging {
+    z-index: 100;
+    cursor: grabbing;
+    /* IMPORTANTE: Sin transición mientras arrastras para que siga al dedo al instante */
+    transition: none; 
+    box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    transform: scale(1.05); /* Un poquito de feedback visual */
+}
+
+/* Pantalla de victoria */
+#win-screen {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(43, 29, 29, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+}
+
+#win-screen.visible {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.win-content {
+    background: #fff0f5;
+    color: #2b1d1d;
+    padding: 30px;
+    border-radius: 15px;
+    transform: scale(0.8);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); /* Este rebote sí queda bien en el popup */
+}
+
+#win-screen.visible .win-content {
+    transform: scale(1);
+}
+
+button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.secondary-btn {
+    background: transparent;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    margin-top: 10px;
+    margin-left: 10px;
+}
+
+.shuffling .tile {
+    /* El tiempo debe coincidir o ser menor al intervalo del JS (50ms = 0.05s) */
+    transition: transform 0.05s linear !important;
+}
+
+#bg-effects {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* La forma base del corazón usando CSS puro */
+.heart-shape {
+    position: absolute;
+    top: -50px; /* Empieza fuera de la pantalla arriba */
+    width: 20px;
+    height: 20px;
+    /* Usamos el color de acento con muy baja opacidad para que sea sutil */
+    background: rgba(209, 73, 91, 0.15); 
+    transform: rotate(45deg); /* Rotamos un cuadrado */
+    /* La animación usa variables que definiremos en JS */
+    animation: fall var(--fall-duration) linear infinite;
+}
+
+.heart-item {
+    position: absolute;
+    top: -50px;
+    /* El tamaño base del contenedor del SVG */
+    width: 30px; 
+    height: 30px;
+    /* Usamos variables para la rotación inicial y la duración */
+    animation: fall var(--fall-duration) linear infinite;
+    /* El color del borde se define aquí (rojo sutil con poca opacidad) */
+    color: rgba(209, 73, 91, 0.3); 
+}
+
+/* Estilos del SVG interno */
+.heart-item svg {
+    width: 100%;
+    height: 100%;
+    /* IMPORTANTE: relleno transparente y usa el color del texto para el borde */
+    fill: none; 
+    stroke: currentColor; 
+    stroke-width: 2; /* Grosor del borde */
+}
+
+/* La animación de caída */
+@keyframes fall {
+    0% {
+        transform: translate3d(0, -10vh, 0) rotate(var(--rotation-tilt)) scale(var(--heart-scale));
+        opacity: 0;
+    }
+    15% {
+        opacity: 1; /* Aparece suavemente */
+    }
+    100% {
+        /* Cae hasta abajo manteniendo la inclinación y escala */
+        transform: translate3d(0, 110vh, 0) rotate(var(--rotation-tilt)) scale(var(--heart-scale));
+        opacity: 0; /* Desaparece */
+    }
+}
+
+/* =========================================
+   ESCENA FINAL: SOBRE SVG (PERFECTO)
+   ========================================= */
+
+#letter-scene {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(20, 10, 10, 0.95); z-index: 500;
+    display: flex; justify-content: center; align-items: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.5s;
+}
+#letter-scene.visible { opacity: 1; pointer-events: all; }
+
+.envelope-container {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    filter: drop-shadow(8px 8px 0 rgba(0,0,0,0.2));
+    
+    clip-path: inset(-300px -100px 0px -100px);
+}
+
+/* 1. BASE ROSADA */
+.envelope-base {
+    position: absolute;
+    top: 4px; left: 4px; right: 4px; bottom: 4px;
+    background-color: #ffffff; /* Color del interior del sobre */
+    border: 4px solid #000;
+    z-index: 1;
+}
+/* 2. CARTA */
+.letter-card {
+    /* ... tus otras propiedades ... */
+    position: absolute;
+    bottom: 0; left: 20px; right: 20px;
+    height: auto; 
+    min-height: 180px;
+    background: #fff;
+    border: 4px solid #000;
+    padding: 20px;
+    box-sizing: border-box;
+    z-index: 2;
+    /* Empieza totalmente escondida */
+    transform: translateY(120px); 
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.letter-content h3 { font-family: 'Courier New', monospace; color: #d1495b; margin: 0 0 10px 0; }
+.letter-content p { font-family: 'Courier New', monospace; font-size: 0.85rem; color: #000; font-weight: bold; }
+
+#letter-actions {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.letter-card.pulled #letter-actions {
+    opacity: 1;
+    pointer-events: all;
+}
+
+#letter-actions button {
+    padding: 8px 15px;
+    font-size: 0.85rem;
+    border-radius: 15px;
+}
+
+/* 3. CUERPO SVG (Frente del sobre) */
+.envelope-body {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 10;
+    pointer-events: none; /* Permite clickear la carta cuando salga */
+}
+/* Estilo del dibujo SVG */
+.envelope-body path,
+.envelope-flap path {
+    /* Quitamos el fill: #ffffff; fijo */
+    stroke: #000000;
+    stroke-width: 8px;
+    vector-effect: non-scaling-stroke;
+    /* Transición suave para el cambio de color */
+    transition: fill 0.5s ease; 
+}
+
+/* 4. SOLAPA SVG */
+.envelope-flap-container {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: calc(100% - 8px);
+    height: 115px; /* La altura exacta del pico */
+    z-index: 20;
+    transform-origin: top;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.6s;
+    cursor: pointer;
+    perspective: 1000px;
+}
+
+.envelope-flap {
+    width: 100%; height: 100%;
+    overflow: visible; /* Para que el borde no se corte */
+}
+
+/* ESTADO ABIERTO */
+.envelope-flap-container.open {
+    transform: rotateX(180deg); /* Gira hacia arriba */
+    z-index: 1; /* Se va al fondo */
+}
+
+.envelope-flap-container.open ~ .letter-card {
+    transform: translateY(40px);
+}
+
+/* STICKER (CORAZÓN SVG) */
+.sticker {
+    position: absolute;
+    /* Ajuste para que la punta del corazón toque exactamente la punta de la solapa */
+    bottom: -22px; 
+    left: 50%;
+    transform: translateX(-50%);
+    
+    /* Tamaño escalado (16px * 3 = 48px) para mantener nitidez */
+    width: 48px; 
+    height: 48px;
+    
+    /* SVG Rediseñado: Forma de corazón clásica de videojuego */
+    background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3C!-- Borde negro --%3E%3Cpath d='M4 1h3v1h2V1h3v1h1v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H7v-1H6v-1H5v-1H4v-1H3V7H2V6H1V3h1V2h1V1h1z' fill='%23000'/%3E%3C!-- Relleno rojo --%3E%3Cpath d='M4 2h3v1h2V2h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v1H7v-1H6v-1H5v-1H4v-1H3V3h1V2z' fill='%23d1495b'/%3E%3C!-- Brillo --%3E%3Cpath d='M4 3h2v1H4V3z' fill='%23fff' opacity='0.7'/%3E%3C/svg%3E");
+    
+    image-rendering: pixelated; /* Evita que el navegador suavice los bordes */
+    background-size: contain;
+    background-repeat: no-repeat;
+    
+    z-index: 30;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    filter: drop-shadow(0 4px 2px rgba(0,0,0,0.2));
+}
+
+.sticker:hover { 
+    transform: translateX(-50%) scale(1.1) rotate(5deg); 
+}
+
+.sticker.removed { 
+    opacity: 0; 
+    pointer-events: none; 
+    transform: translateX(-50%) scale(1.5) rotate(20deg);
+    transition: all 0.3s ease-in;
+}
+
+/* CARTA SALIENDO */
+.letter-card.pulled {
+    transform: translateY(-160px) !important;
+    z-index: 40;
+}
